@@ -9,6 +9,7 @@ Requires gitleaks on PATH (e.g. `brew install gitleaks`).
 Wire it on PreToolUse / Bash. See hooks/README.md.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -16,13 +17,29 @@ import sys
 data = json.load(sys.stdin)
 cmd = data.get("tool_input", {}).get("command", "")
 
-# Match `git push` as the start of any segment (start-of-string, ;, &, |, &&, ||)
-is_push = bool(re.search(r"(^|[;&|]|&&|\|\|)\s*git\s+push\b", cmd))
-if not is_push:
+# Match `git push` as the start of any segment (start-of-string, newline, ;, &, |, (),
+# with or without `-C <dir>` before the subcommand.
+pushes = list(re.finditer(
+    r"(?:^|[\n;&|(])\s*git\s+(?:-C\s+(?P<dir>\"[^\"]+\"|'[^']+'|\S+)\s+)?push\b(?P<args>[^\n;&|]*)", cmd))
+if not pushes:
     print("{}")
     sys.exit(0)
 
-is_force = bool(re.search(r"\bgit\s+push\b.*(--force\b|--force-with-lease\b|\s\+)", cmd))
+is_force = any(re.search(r"\s(--force\b|-[a-zA-Z]*f[a-zA-Z]*(\s|$)|\+)", p["args"]) for p in pushes)
+repos = {os.path.expanduser((p["dir"] or ".").strip("\"'")) for p in pushes}
+if len(repos) > 1:
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "ask",
+            "permissionDecisionReason": (
+                "This command pushes from more than one repo, and only one can be "
+                "scanned. Push them one at a time, or confirm to bypass."
+            ),
+        }
+    }))
+    sys.exit(0)
+repo = repos.pop()
 
 # Scan git-tracked content, NOT the raw working tree. A `--no-git` filesystem
 # scan flags gitignored, never-pushed files (.env.local, build dirs,
@@ -34,7 +51,7 @@ is_force = bool(re.search(r"\bgit\s+push\b.*(--force\b|--force-with-lease\b|\s\+
 log_opts = None
 try:
     up = subprocess.run(
-        ["git", "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"],
+        ["git", "-C", repo, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"],
         capture_output=True, text=True, timeout=10,
     )
     if up.returncode == 0 and up.stdout.strip():
@@ -43,7 +60,7 @@ except Exception:
     pass  # any failure -> full-history scan below (conservative)
 
 gitleaks_cmd = ["gitleaks", "detect", "--no-banner", "--redact",
-                "--exit-code", "1", "--source", "."]
+                "--exit-code", "1", "--source", repo]
 if log_opts:
     gitleaks_cmd.append(f"--log-opts={log_opts}")
 

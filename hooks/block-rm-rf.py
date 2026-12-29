@@ -25,13 +25,16 @@ try:
 except Exception:
     sys.exit(0)  # fail-open
 
-# Command boundary: start-of-string, newline, or after ; & | ( (covers && ||).
-# Optional benign prefixes (sudo / xargs[-flags]). Then rm with recursive+force
-# in any of the common spellings.
+# Command boundary: start-of-string, newline, or after ; & | ( { ` (covers && ||).
+# Optional shell keywords (do / then / else) and benign prefixes (sudo / command /
+# xargs[-flags]). Then rm, also spelled \\rm or /bin/rm, with recursive+force in
+# any of the common spellings.
 RM_RF = re.compile(
-    r"(?:^|[\n;&|(])\s*"
-    r"(?:sudo\s+)?(?:xargs\s+(?:-\S+\s+)*)?(?:sudo\s+)?"
-    r"\brm\s+"
+    r"(?:^|[\n;&|({`])\s*"
+    r"(?:(?:do|then|else)\s+)?"
+    r"(?:(?:sudo|command)\s+)*(?:xargs\s+(?:-\S+\s+)*)?(?:sudo\s+)?"
+    r"(?:\\|(?:/usr)?/bin/)?\brm\s+"
+    r"(?:-[a-z]+\s+)*?"                        # other short flags first: -v -rf
     r"(?:"
         r"-[a-z]*r[a-z]*f[a-z]*"               # -rf, -Rf, -rfv, -vrf ...
         r"|-[a-z]*f[a-z]*r[a-z]*"              # -fr, -vfr ...

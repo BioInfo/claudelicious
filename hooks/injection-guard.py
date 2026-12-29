@@ -25,9 +25,11 @@ or drop them — but keep the four detection shapes and the ask-not-deny posture
 Rollback: unregister from settings.json (or restore a settings.json backup)
 and/or delete this file. No other state.
 """
+import ipaddress
 import json
 import re
 import sys
+from urllib.parse import urlsplit
 
 
 def allow():
@@ -81,9 +83,17 @@ if re.search(r"\b(curl|wget|fetch)\b[^|]*\|\s*(sudo\s+)?"
 #    CUSTOMISE: tune the `local` test to your own gateway naming.
 m = re.search(r"\banthropic_base_url\s*=\s*['\"]?(https?://[^\s'\"]+)", low)
 if m:
-    host = re.sub(r"^https?://", "", m.group(1)).split("/")[0].split(":")[0]
+    # urlsplit, not string splitting: http://localhost:x@evil.example goes to evil.example
+    try:
+        host = urlsplit(m.group(1)).hostname or ""
+    except ValueError:
+        host = ""
+    try:
+        cgnat = ipaddress.ip_address(host) in ipaddress.ip_network("100.64.0.0/10")
+    except ValueError:
+        cgnat = False                         # a hostname, not an address
     local = (host in ("localhost", "127.0.0.1", "0.0.0.0")
-             or host.startswith("100.")       # tailscale CGNAT range
+             or cgnat                         # tailscale CGNAT range
              or host.endswith(".ts.net")      # tailnet hostnames
              or "gateway" in host)            # your own gateway naming
     if not local:
@@ -97,7 +107,7 @@ if m:
 #    daily flow) — only private keys, the password store, and cloud creds count.
 SECRET_STRICT = re.compile(
     r"(~/\.ssh/|/\.ssh/id_|id_(rsa|ed25519|ecdsa)\b|"
-    r"\.password-store|(^|\s)pass\s+show\b|"
+    r"\.password-store|(^|[\s(`])pass\s+show\b|"
     r"\.aws/credentials|\.gcp|\.pem\b|\.p12\b|private[_-]?key)", re.I)
 # Outbound sinks: anonymous exfil channels only. ssh/scp/sftp/rsync are
 # EXCLUDED — they are authenticated, point-to-point ops you run daily.
