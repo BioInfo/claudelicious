@@ -48,7 +48,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo '{\"systemMessage\": \"Current time: '$(date '+%A, %B %d, %Y %I:%M %p %Z')'\"}'"
+            "command": "echo '{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"Current time: '$(date '+%A, %B %d, %Y %I:%M %p %Z')'\"}}'"
           }
         ]
       }
@@ -60,7 +60,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -c \"import json, sys, re; from datetime import datetime; d = json.load(sys.stdin); q = d.get('tool_input', {}).get('query', ''); has_year = re.search(r'\\\\b20\\\\d{2}\\\\b', q); has_temporal = any(w in q.lower() for w in ['latest','recent','current','new','now','today']); mq = f'{q} {datetime.now().year}' if not has_year and not has_temporal else q; print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'modifiedToolInput': {'query': mq}}})); sys.exit(0)\""
+            "command": "python3 -c \"import json, sys, re; from datetime import datetime; d = json.load(sys.stdin); q = d.get('tool_input', {}).get('query', ''); has_year = re.search(r'\\\\b20\\\\d{2}\\\\b', q); has_temporal = any(w in q.lower() for w in ['latest','recent','current','new','now','today']); mq = f'{q} {datetime.now().year}' if not has_year and not has_temporal else q; print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'updatedInput': {**d.get('tool_input', {}), 'query': mq}}})); sys.exit(0)\""
           }
         ]
       },
@@ -102,7 +102,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "F=\"$CLAUDE_TOOL_FILE_PATH\"; case \"$F\" in *.js|*.ts|*.jsx|*.tsx) npx eslint \"$F\" --fix 2>/dev/null || true; npx prettier --write \"$F\" 2>/dev/null || true;; *.json|*.css|*.html) npx prettier --write \"$F\" 2>/dev/null || true;; *.py) ruff check --fix \"$F\" 2>/dev/null || true; ruff format \"$F\" 2>/dev/null || true;; *.go) gofmt -w \"$F\" 2>/dev/null || true;; *.rs) rustfmt \"$F\" 2>/dev/null || true;; esac",
+            "command": "F=$(jq -r '.tool_input.file_path // empty'); case \"$F\" in *.js|*.ts|*.jsx|*.tsx) npx eslint \"$F\" --fix 2>/dev/null || true; npx prettier --write \"$F\" 2>/dev/null || true;; *.json|*.css|*.html) npx prettier --write \"$F\" 2>/dev/null || true;; *.py) ruff check --fix \"$F\" 2>/dev/null || true; ruff format \"$F\" 2>/dev/null || true;; *.go) gofmt -w \"$F\" 2>/dev/null || true;; *.rs) rustfmt \"$F\" 2>/dev/null || true;; esac",
             "timeout": 10
           }
         ]

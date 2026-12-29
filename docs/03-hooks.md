@@ -19,7 +19,7 @@ The fix is one hook. On every prompt, inject the wall-clock time as context. In 
     "hooks": [
       {
         "type": "command",
-        "command": "echo '{\"systemMessage\": \"Current time: '$(date '+%A, %B %d, %Y %I:%M %p %Z')'\"}'"
+        "command": "echo '{\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"Current time: '$(date '+%A, %B %d, %Y %I:%M %p %Z')'\"}}'"
       }
     ]
   }
