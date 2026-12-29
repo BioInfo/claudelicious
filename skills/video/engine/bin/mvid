@@ -16,6 +16,8 @@
 set -uo pipefail
 
 die() { echo "mvid: $*" >&2; exit 1; }
+# a flag with no value must stop here: `shift 2` with one argument left shifts nothing and loops forever
+need() { [ $# -ge 2 ] || die "$1 needs a value"; }
 
 # resolve the engine dir through symlinks (BSD readlink has no -f)
 src="${BASH_SOURCE[0]}"
@@ -65,8 +67,8 @@ cmd_new() {
   case "$slug" in *[!A-Za-z0-9._-]*|-*) die "slug may use letters, digits, '.', '_' and '-' only";; esac
   while [ $# -gt 0 ]; do
     case "$1" in
-      --mode)  mode="${2:-}"; shift 2;;
-      --title) title="${2:-}"; shift 2;;
+      --mode)  need "$@"; mode="${2:-}"; shift 2;;
+      --title) need "$@"; title="${2:-}"; shift 2;;
       *) die "unknown flag '$1'";;
     esac
   done
@@ -114,8 +116,8 @@ cmd_voice() {
   shift || true
   while [ $# -gt 0 ]; do
     case "$1" in
-      --voice) voice="${2:-}"; shift 2;;
-      --speed) speed="${2:-}"; shift 2;;
+      --voice) need "$@"; voice="${2:-}"; shift 2;;
+      --speed) need "$@"; speed="${2:-}"; shift 2;;
       --force) force="--force"; shift;;
       -*) die "unknown flag '$1'";;
       *) scenes+=("$1"); shift;;
@@ -149,7 +151,7 @@ cmd_render() {
   while [ $# -gt 0 ]; do
     case "$1" in
       --draft|--no-check) flags+=("$1"); shift;;
-      --jobs|--expect) flags+=("$1" "${2:-}"); shift 2;;
+      --jobs|--expect) need "$@"; flags+=("$1" "${2:-}"); shift 2;;
       -*) die "unknown flag '$1'";;
       *) scenes+=("$1"); shift;;
     esac

@@ -72,7 +72,9 @@ try {
   for (let i = 0; i < total; i++) {
     await page.evaluate((id, t) => { window.__timelines[id].seek(t, false); }, meta.id, i / fps);
     const buf = await page.screenshot({ type: 'png', omitBackground: false });
-    if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+    // ffDone too: when ffmpeg dies early no drain ever comes
+    if (!ff.stdin.write(buf)) await Promise.race([new Promise((r) => ff.stdin.once('drain', r)), ffDone]);
+    if (ff.exitCode !== null) throw new Error(`ffmpeg exited ${ff.exitCode} at frame ${i + 1} of ${total}`);
   }
   ff.stdin.end();
   const code = await ffDone;
