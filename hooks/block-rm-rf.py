@@ -25,12 +25,13 @@ try:
 except Exception:
     sys.exit(0)  # fail-open
 
-# Command boundary: start-of-string, newline, or after ; & | ( { ` (covers && ||).
+# Command boundary: start-of-string, newline, or after ; & | ( { (covers && ||).
+# Not a backtick: that would deny every markdown mention of `rm -rf`.
 # Optional shell keywords (do / then / else) and benign prefixes (sudo / command /
 # xargs[-flags]). Then rm, also spelled \\rm or /bin/rm, with recursive+force in
 # any of the common spellings.
 RM_RF = re.compile(
-    r"(?:^|[\n;&|({`])\s*"
+    r"(?:^|[\n;&|({])\s*"
     r"(?:(?:do|then|else)\s+)?"
     r"(?:(?:sudo|command)\s+)*(?:xargs\s+(?:-\S+\s+)*)?(?:sudo\s+)?"
     r"(?:\\|(?:/usr)?/bin/)?\brm\s+"

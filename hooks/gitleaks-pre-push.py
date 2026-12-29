@@ -40,6 +40,18 @@ if len(repos) > 1:
     }))
     sys.exit(0)
 repo = repos.pop()
+if not os.path.isdir(repo):                   # e.g. `git -C "$REPO" push`: the hook sees no shell variables
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "ask",
+            "permissionDecisionReason": (
+                f"Cannot find the repo at {repo} to scan it for secrets. "
+                "Use a literal path, or confirm to bypass."
+            ),
+        }
+    }))
+    sys.exit(0)
 
 # Scan git-tracked content, NOT the raw working tree. A `--no-git` filesystem
 # scan flags gitignored, never-pushed files (.env.local, build dirs,
