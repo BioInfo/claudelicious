@@ -1,6 +1,6 @@
 ---
 name: project-widget-pipeline
-description: Rebuild of the nightly widget ingest — phase 2, adapter live, scheduler still TODO.
+description: Rebuild of the nightly widget ingest - phase 2, adapter live, scheduler still TODO.
 metadata:
   type: project
 ---
@@ -21,7 +21,7 @@ the per-source freshness monitor are not wired yet.
 
 ## Open
 
-- Wire the scheduler so the producer runs nightly. The seed run is a one-off —
+- Wire the scheduler so the producer runs nightly. The seed run is a one-off -
   until this is scheduled, the store goes stale silently the moment the manual
   run is forgotten. (This is the trap [[feedback-heartbeat-whole-pipeline]] warns
   about: committing the producer is necessary, not sufficient.)
@@ -30,5 +30,5 @@ the per-source freshness monitor are not wired yet.
 
 ## Decisions / gotchas
 
-- One store, one `items` table — consumers never touch per-source intermediate
+- One store, one `items` table - consumers never touch per-source intermediate
   files. Decided to keep the old `.bak` file out of the read path entirely.

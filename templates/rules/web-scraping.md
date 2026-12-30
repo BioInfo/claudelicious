@@ -9,7 +9,7 @@ heavy renderer when a plain fetch would do, and don't give up after one failure.
 ## The ladder
 
 1. **Web search** for finding URLs (a scraper can't search).
-2. **Plain fetch** for content extraction — fast, no infrastructure dependency.
+2. **Plain fetch** for content extraction - fast, no infrastructure dependency.
 3. **Headless-browser render** (JS rendering) when the plain fetch returns an
    empty body, or for JS-heavy single-page apps.
 

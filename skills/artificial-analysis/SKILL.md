@@ -4,7 +4,7 @@ description: "Compare LLM and media-model performance using Artificial Analysis 
 model: opus
 ---
 
-# artificial-analysis — model comparison
+# artificial-analysis: model comparison
 
 Cross-model comparisons sourced from artificialanalysis.ai instead of training-data recall. Use this skill whenever a model-performance question comes up.
 
@@ -21,8 +21,8 @@ Triggers (any of these):
 
 ## When NOT to invoke
 
-- Question is about a vendor SDK feature (prompt caching, tool use, etc.) — use a vendor-specific skill
-- Question is about *running* a model locally (vLLM/ollama config) — different problem
+- Question is about a vendor SDK feature (prompt caching, tool use, etc.) - use a vendor-specific skill
+- Question is about *running* a model locally (vLLM/ollama config) - different problem
 
 ## Usage
 
@@ -69,13 +69,13 @@ Each prints `name<TAB>elo`.
 
 ## Reading the data
 
-- **artificial_analysis_intelligence_index** — composite, 0-100, primary headline metric
-- **artificial_analysis_coding_index** — coding-specific composite
-- **artificial_analysis_math_index** — math-specific composite
-- **median_output_tokens_per_second** — generation speed (higher = faster)
-- **median_time_to_first_token_seconds** — TTFT latency (lower = snappier)
-- **price_1m_blended_3_to_1** — blended $/1M tokens at 3:1 input:output ratio (typical chat)
-- **price_1m_input_tokens** / **price_1m_output_tokens** — split pricing
+- **artificial_analysis_intelligence_index** - composite, 0-100, primary headline metric
+- **artificial_analysis_coding_index** - coding-specific composite
+- **artificial_analysis_math_index** - math-specific composite
+- **median_output_tokens_per_second** - generation speed (higher = faster)
+- **median_time_to_first_token_seconds** - TTFT latency (lower = snappier)
+- **price_1m_blended_3_to_1** - blended $/1M tokens at 3:1 input:output ratio (typical chat)
+- **price_1m_input_tokens** / **price_1m_output_tokens** - split pricing
 
 For reasoning models, AA reports the *reasoning effort tier* in the model name (e.g. "GPT-5.5 (high)", "Claude Opus 4.7 (Adaptive Reasoning, Max Effort)"). When comparing, compare like-with-like effort tiers.
 
@@ -92,5 +92,5 @@ Cite the metric and the relative gap, not just the leaderboard order.
 - Docs: https://artificialanalysis.ai/api-reference
 - Base: `https://artificialanalysis.ai/api/v2`
 - Auth: `x-api-key` header
-- Rate limit: 1,000 req/day (free tier) — cache covers 99% of repeat queries
+- Rate limit: 1,000 req/day (free tier) - cache covers 99% of repeat queries
 - Endpoints: `/data/llms/models`, `/data/media/text-to-image`, `/data/media/image-editing`, `/data/media/text-to-speech`, `/data/media/text-to-video`, `/data/media/image-to-video`

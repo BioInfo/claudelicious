@@ -1,6 +1,6 @@
 ---
 name: project-<short-kebab-slug>
-description: <one line — what this project is and its current state, readable standalone>
+description: <one line - what this project is and its current state, readable standalone>
 metadata:
   type: project
 ---

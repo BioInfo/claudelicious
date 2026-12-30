@@ -1,41 +1,27 @@
-# 14 — Subagents and workflows
+# 14. Subagents and workflows
 
-A single conversation has one context window, and that window is the scarcest thing in the harness.
-Fill it with raw file dumps, log output, and exploratory dead ends, and the model gets worse at the
-actual task. Subagents exist to keep the main thread clean: hand the messy or parallel work to a
-forked worker, and let it return only the conclusion. This doc is about when to fork, what model the
-fork should run, and the newer pattern where the harness writes its own orchestration.
+A conversation has one context window. Fill it with file dumps, log output, and dead ends, and the model gets worse at the task. A subagent does the messy or parallel work in its own context and returns only the conclusion.
 
 ---
 
 ## Fork or stay inline
 
-The first decision is whether to delegate at all. With a large context window the reflex to delegate
-everything is wrong, because a fork has a real cost: it cannot see the conversation so far, and you
-pay latency spinning it up. The rule is about what kind of work it is, not how big.
+A fork can't see the conversation so far, and it takes time to start. Decide by the kind of work, whatever its size.
 
-**Stay inline** when the work needs the conversation you already have: multi-step reasoning where
-you refine each step, design calls that depend on what was already decided, anything where the context
-already loaded is the point. Reasoning work stays where the reasoning context lives.
+**Stay inline** when the work needs the conversation you already have: reasoning where you refine each step, or design calls that depend on what was already decided.
 
-**Fork** when the work would pollute the main context more than it would benefit from it:
+**Fork** when the work would clutter the main context:
 
-- Scanning many files for discovery, where holding the raw contents in the main thread is the worse trade.
+- Scanning many files to find something.
 - Grepping a codebase for several patterns at once.
-- Reading a large PDF or a log dump you need summarized, not retained.
-- Genuinely parallel, independent subtasks.
+- Reading a large PDF or log dump that you need summarized.
+- Parallel tasks that don't depend on each other.
 
-A useful set of hard thresholds: reading more than a handful of files for exploration, grepping across
-a codebase for more than one pattern, or any "find all X" / "audit the codebase" task. When one of
-those trips, fork instead of inlining. The forked worker burns its own context on the mess and hands
-you back a paragraph.
+My thresholds are reading more than a handful of files to explore, grepping a codebase for more than one pattern, or any "find all X" or "audit the codebase" task.
 
 ---
 
 ## Pick the model for the job
-
-A subagent should not default to the most expensive model, and it should not default to the cheapest
-either. Match the model to the task:
 
 | Task | Model tier |
 |------|-----------|
@@ -43,90 +29,44 @@ either. Match the model to the task:
 | Code, analysis, multi-step reasoning, long status output | the middle |
 | Log and file summarization, running a known command, file discovery | the fast one |
 
-One trap worth naming: a fast model usually has a low output ceiling, so any task that produces long
-output (a fleet audit, a big code generation, a transcript) needs a middle or strong model even if the
-work itself is simple. Match the model to the *output size*, not just the difficulty.
+A fast model usually has a low output ceiling. A task that produces long output (a fleet audit, a big code generation, a transcript) needs a middle or strong model even if the work is simple.
 
 ---
 
 ## Two ways a subagent dies
 
-Both are common enough to name, and you will hit them in the first week of forking real work.
+**It thinks itself out of room.** Every subagent has a hard ceiling on what it can produce in one response, and the model's own reasoning counts against it. A subagent set to think hard on a hard task can spend the whole budget thinking and die before it writes a word. Break a large write into smaller pieces, and don't run a subagent at maximum effort when the job is mechanical.
 
-First, every forked worker has a hard ceiling on how much it can produce in one response, and the
-ceiling is lower than you expect. The worse part is that the model's own reasoning counts against that
-same ceiling. A worker set to think hard on a hard task can spend the whole budget thinking and die
-before it writes a word. The worker is not broken. It thought itself out of room. The fix is to bound
-what you ask for: chunk a large write into smaller pieces, and do not run a producing worker at maximum
-reasoning effort when the job is mechanical.
+**You ask it to hand back a large file.** A subagent told to paste a rewritten file into its reply hits the same ceiling and returns with nothing applied. Tell it to edit the file in place and reply with a short summary and a command you can run to check the result.
 
-Second, do not ask a worker to hand a large file back inside its reply. A fork told to paste a rewritten
-file into its response hits that same ceiling and returns having applied nothing. Tell it to edit the
-file in place and reply with a short summary and a command you can run to check the result. The big
-content stays on disk where it belongs, and you get back a paragraph, which is the reason you forked.
-
-The ceiling itself is a fixed number: 8,000 output tokens per response, and it holds for every subagent
-regardless of which model runs it or what type of worker it is. The main session loop is not subject to it
-at all, only the forked workers are. This was measured directly, across a large sample of responses, and it
-is consistent enough that it has been filed upstream as a harness issue (anthropics/claude-code#78460).
-Knowing the exact number turns "the worker died" from a mystery into arithmetic: add up what you asked it to
-produce plus what a hard reasoning effort will spend thinking, and see if it fits.
+The ceiling is 8,000 output tokens per response, for every subagent, whichever model runs it. The main session isn't subject to it. I measured this across a large sample of responses, and it's filed upstream as a harness issue (anthropics/claude-code#78460). Before you launch one, add up what you asked it to produce and what it will spend thinking, and see if it fits.
 
 ---
 
 ## The archived folder that still loads
 
-An underscore prefix does not mean "ignored." If you retire a subagent by renaming its folder to something
-like `_archived-agent-name` but leave it inside the same directory the harness scans for agents, it still
-loads. The tool only skips a directory that sits outside the folder it treats as the agent config tree, not
-one that merely looks archived by name. One self-audit found 21 dead agents loading into every session,
-sitting alongside the live ones, because they had been "retired" this way for months. Retire an agent by
-moving its file out of the config tree entirely, not by renaming it in place. A naming convention is not an
-exclusion rule.
+If you retire a subagent by renaming its folder to something like `_archived-agent-name` and leave it in the directory the harness scans, it still loads. In one audit I found 21 dead agents loading into every session, because they'd been "retired" this way for months. Move the file out of the config tree.
 
 ---
 
 ## The final-input contract
 
-A reusable pattern for any skill that runs an outward action, such as a deploy, a release or a
-webhook call: it can fork to a cheap worker, but the worker only executes. It accepts a finished,
-approved input (a built artifact, a tagged commit, a payload you wrote) and refuses a description of
-one. The skill's own body says so in a short contract, so a future session cannot shortcut it by
-asking the worker to "put together a release for X." The discipline survives because the contract
-lives in the skill, not in your memory.
+A skill that runs an outward action, such as a deploy, a release or a webhook call, can fork to a cheap worker, but the worker only executes. It accepts a finished, approved input (a built artifact, a tagged commit, a payload you wrote) and refuses a description of one. Put that in the skill's own body, so a future session can't ask the worker to "put together a release for X."
 
 ---
 
 ## When the harness writes the workflow
 
-The newest layer up is orchestration the model designs itself. Instead of you forking workers by hand,
-the harness can write a script that fans out parallel subagents, runs them, and then runs adversarial
-verifiers over their findings before returning a synthesized answer. This is the right shape for work
-that is genuinely wide: auditing a whole codebase, migrating a framework across many files, or
-generating several independent attempts and judging between them.
+The harness can also write its own script that runs parallel subagents, has other subagents try to disprove their findings, and returns one answer. Use it for wide work: auditing a whole codebase, migrating a framework across many files, or making several independent attempts and judging between them.
 
-It is powerful and it is expensive, in two distinct ways that you have to hold together.
+**It costs a lot.** It can spawn many workers and burn quota fast. Leave it off by default and turn it on for a session that needs it.
 
-**Cost.** A fan-out can spawn many workers and burn quota fast. The sane default is off. Turn it on
-per session for real fan-out work, and leave it off for everyday editing, where one careful pass beats
-fifty parallel guesses.
+**It widens permissions.** Workers in a workflow run with file edits auto-approved and inherit your tool allowlist, whatever the session's permission mode. Check your allowlist before you start one.
 
-**Permission surface.** This is the part people miss. Workers inside an auto-written workflow run with
-file edits auto-approved and inherit your tool allowlist, regardless of the session's permission mode.
-So enabling the fan-out is a permission decision as much as a budget one. Treat "let the harness
-orchestrate itself" with the same care you treat any broad grant: know what the workers can reach
-before you let them run.
-
-The survey behind this cookbook was done this way: discovery agents fanned out across the install,
-each summarizing one subsystem, and I wrote from their notes.
+I used a workflow to survey my own setup. Subagents fanned out across my install, each summarized one subsystem, and I wrote from their notes.
 
 ---
 
-## Ship / scrub
+## If you share yours
 
-- The fork-or-inline decision, the model-to-task table, the output-size trap, the final-input
-  contract, and the cost-plus-permission framing for self-written workflows are all generic. Ship them.
-- Scrub the specific model names and any per-agent routing table that encodes your own subscriptions
-  or gateway. The *shape* of the decision is the lesson; your exact routing is yours.
-- Keep the default for self-orchestrating workflows set to off in anything you share. An on-by-default
-  fan-out in someone else's hands is a surprise quota bill and a wider permission surface than they meant to grant.
+Take out any routing table that shows your own subscriptions or gateway. Leave self-written workflows off by default, or somebody else gets a surprise quota bill and wider permissions than they meant to grant.

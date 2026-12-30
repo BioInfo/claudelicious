@@ -13,7 +13,7 @@ disable-model-invocation: false
 # commit
 
 A process-encoding skill: the steps for a good commit are always the same, so
-this makes them one word. It does NOT push — pushing is a separate, gated action.
+this makes them one word. It does NOT push - pushing is a separate, gated action.
 
 ## Procedure
 
@@ -25,7 +25,7 @@ this makes them one word. It does NOT push — pushing is a separate, gated acti
 3. **Stage** the files for this commit (`git add <paths>`), not a blanket
    `git add -A` unless everything genuinely belongs together.
 4. **Write the message** in conventional-commit form:
-   `type(scope): summary` — e.g. `fix(auth): retry on expired token`.
+   `type(scope): summary` - e.g. `fix(auth): retry on expired token`.
    Types: feat, fix, docs, refactor, test, chore, perf. Keep the summary under
    ~70 chars, imperative mood. Add a body only when the *why* is not obvious from
    the diff.

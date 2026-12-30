@@ -10,4 +10,4 @@ Mods are Claude Code plugins built on function hooks. Each one is a hooks module
 |-----|--------------|---------|
 | [command-center](command-center/) | A pane beside the session with the intent, running jobs, files changed, the last reply's open questions, one-click prompts, and the 5h/7d limit pace. | `/plugin install command-center@claudelicious` |
 
-Run `/reload-plugins` after an install. More mods will follow.
+Run `/reload-plugins` after an install.

@@ -1,4 +1,4 @@
-# research-sweep — per-source query patterns
+# research-sweep: per-source query patterns
 
 <!-- Loaded by SKILL.md step 2, only when a sweep is actually running. This is the
      detail that does NOT belong in the skill body. -->
@@ -16,7 +16,7 @@ Run the relevant subset for the topic. Not every topic needs every source.
 
 - Query the topic plus the platform's signal words ("vs", "experience with",
   "problems with") to find lived experience rather than marketing.
-- Read the comment bodies, not just the post titles — the disagreement in the
+- Read the comment bodies, not just the post titles - the disagreement in the
   replies is usually the most useful part.
 
 ## Primary sources

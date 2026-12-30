@@ -14,7 +14,7 @@ disable-model-invocation: false
 
 The spine of the procedure lives here; the per-source query patterns and the
 synthesis spec live in `references/`, loaded only when the task reaches that
-branch. That is progressive disclosure inside a skill — this body stays short.
+branch. That is progressive disclosure inside a skill - this body stays short.
 
 ## Procedure
 
@@ -27,7 +27,7 @@ branch. That is progressive disclosure inside a skill — this body stays short.
 3. **Verify.** Cross-check any claim that appears in only one source before it
    goes in the summary. A single-source claim is flagged, not asserted.
 4. **Synthesize.** Follow the two-pass spec in
-   [`references/synthesis.md`](references/synthesis.md) — a mechanical rollup pass,
+   [`references/synthesis.md`](references/synthesis.md) - a mechanical rollup pass,
    then a judgment pass. Read that file when you reach this step.
 5. **Write** the summary with inline citations to the URLs actually used, and a
    short "what's still uncertain" section. Save it where the user asked, or

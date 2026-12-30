@@ -1,6 +1,6 @@
 ---
 name: feedback-<short-kebab-slug>
-description: <one line that stands alone — what the rule is, readable without the body>
+description: <one line that stands alone - what the rule is, readable without the body>
 metadata:
   type: feedback
 ---

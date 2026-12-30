@@ -1,6 +1,6 @@
 # Best and fastest open-source model under 50B
 
-**An earlier snapshot.** Pulled live from Artificial Analysis — re-run today and the numbers will move.
+**An earlier snapshot.** From Artificial Analysis. Run it again for today's numbers.
 
 ## Question
 
@@ -39,16 +39,10 @@ Qwen3.6 35B A3B (Non-reasoning)    31.5    17.6   189.2   1.46   0.844
 
 ## Why 35B A3B
 
-The MoE architecture is the unlock — 35B total weights (memory footprint of a 35B dense model) but only 3B activated per token (compute of a 3B). That's why it scores nearly identical intelligence to dense 27B while running 3x faster.
+It's a mixture-of-experts model. It has 35B total weights (the memory footprint of a 35B dense model) but activates only 3B per token (the compute of a 3B). That's why it scores close to the dense 27B on intelligence and runs 3x faster.
 
 ## When to pick something else
 
 - **Pure intelligence matters more than speed** → Qwen3.6 27B dense (45.8 vs 43.5)
-- **Pure speed matters more than intelligence** → gpt-oss-20B high (282 tps, 24.5 intel) — useful for high-volume agentic work where latency dominates
+- **Pure speed matters more than intelligence** → gpt-oss-20B high (282 tps, 24.5 intel), for high-volume agentic work where latency dominates
 - **Free hosting / Apache 2.0 license matters** → gpt-oss-20B (OpenAI released under Apache 2.0)
-
-## What this example shows
-
-- The skill doesn't dump the full leaderboard — it pulls 5 rows that answer the question
-- Speed and intelligence are a tradeoff; the skill names the tradeoff explicitly instead of picking a single "best"
-- MoE architectures break the size-vs-speed assumption — total params != compute

@@ -1,53 +1,54 @@
-# 02 — Skills as a centerpiece
+# 02. Skills
 
-A skill is a repeatable procedure the harness invokes by name. Said plainly: a skill is a business process, encoded. And like any business process, the win is not in having more of them. It is in having the right ones, kept sharp.
+A skill is a repeatable procedure the harness runs by name. It's a business process written down, and it needs to be kept current.
 
-This is the doc most "here is my setup" repos get backwards. They treat the skill list as a trophy case: look how many I have. A large skill library is not a strong one. A library of well over a hundred skills where half never fire, several pairs overlap, and a few contradict each other is slower to reason over and harder to trust than one a third that size where every skill earns its place.
-
-Cutting the library to a third was not cleanup. It was the work.
+A lot of "here is my setup" repos show off a long skill list. A library of well over a hundred skills where half never fire, several overlap, and a few contradict each other is slower and harder to trust than one a third that size. I cut mine to a third.
 
 ---
 
-## More is not better
+## Which skills to cut
 
-Run the comparison you would run on any process inventory:
+Check each skill:
 
-- **Does it fire?** If a skill has not been invoked in months, it is dead weight in the description space the model has to match against on every routing decision.
+- **Does it fire?** A skill nobody has used in months still sits in the list of descriptions the model has to match against every time.
 - **Does it overlap?** Two skills that do almost the same thing make the model guess. Merge them.
-- **Does it contradict?** A skill whose instructions fight a rule or another skill produces nondeterministic behavior. Resolve it.
-- **Does it earn its triggers?** A skill that fires when it should not is worse than no skill, because it derails good work.
-
-The discipline is the same one a healthy org applies to its processes: **prune, consolidate, extend, retire.** Adding is the easy half. The half that compounds is subtraction.
+- **Does it contradict?** A skill that fights a rule or another skill gives you different behavior on different days. Fix one of them.
+- **Does it fire when it shouldn't?** That's worse than having no skill, because it derails good work.
 
 ---
 
-## Dissect your most-used skills
+## Start with your most-used skills
 
-Before you build another skill, look at the ones you actually reach for. The pattern in the winners is consistent. Your highest-use skills almost always do one of three things:
+Before you build another skill, look at the ones you reach for. Here's what most of mine do:
 
-1. **They collapse a recurring friction.** A morning-orientation skill that gives you "done, now, next" in three sentences replaces ten minutes of re-reading. The value is the friction removed, measured in the gap between curiosity and action.
-2. **They encode a process you would otherwise do by hand every time.** A commit skill, a triage skill, a research-sweep skill. The procedure was always the same; the skill makes it one word.
-3. **They wrap a tool you do not want to hand-drive.** A skill that knows a CLI's flags, runs it, and checks what it produced. The judgment stays with you and the model; the mechanics get automated.
+1. **They remove a recurring annoyance.** A morning skill that gives me "done, now, next" in three sentences replaces ten minutes of re-reading.
+2. **They write down a process I'd otherwise do by hand every time.** A commit skill, a triage skill, a research-sweep skill. Now I type one word to run each one.
+3. **They wrap a tool I don't want to drive by hand.** The skill knows a CLI's flags, runs it, and checks what it produced.
 
-If a skill does none of these, it is a candidate for the cut list. The skills you build next should aim squarely at one of the three.
+If a skill does none of these, consider cutting it.
 
 ---
 
 ## A skill that decides what to steal
 
-You read a lot of other people's work: a repo someone linked, a paper making the rounds, a new tool, a long thread. The recurring question is almost never "is this good on its own." It is "what do we lift from this into our own stack, and how." That question is a process, and a process is a skill.
+You read a lot of other people's work: a repo someone linked, a paper, a new tool, a long thread. You usually want to know "what do we take from this for our own setup, and how." That's a process, so I made it a skill.
 
-A `learn` skill encodes exactly that. You hand it a link and it runs four steps. First it **resolves the artifact**: it fetches the repo or the post and reads it closely enough to know what the thing actually claims, not just its headline. Second it **maps the artifact against what you already have**: it searches your own notes, your skill library, your rules, and your memory, so it can tell a genuinely new idea apart from one you already run under a different name. Third it **extracts only the deltas**: the handful of things this artifact does that you do not, discarding everything you already cover. Fourth it **red-teams each delta against your real setup**, which is a different question from "is this a good idea in the abstract." The question is whether the idea survives contact with the way you actually work, and what breaks if you adopt it.
+You hand `learn` a link and it runs four steps:
 
-The output is not a review. It is a lift plan that ends in a decision, one per delta: **borrow** the idea, **build** your own version of it, **install** the thing directly, or **skip** it. Then a decide-gate: plan it further, borrow it now, or implement it.
+1. **Resolve.** It fetches the repo or the post and reads it closely enough to know what it claims.
+2. **Map.** It searches your own notes, skills, rules and memory, so it can tell a new idea from one you already run under a different name.
+3. **Extract.** It keeps only the things this artifact does that you don't.
+4. **Red-team.** It checks each one against your real setup: does it fit the way you work, and what breaks if you adopt it?
 
-That gate is what separates `learn` from a review skill. A review grades an artifact on its own merits. `learn` grades the artifact against your systems and hands you the adoption call. The cleanest proof that it works: the first time it ran, it was pointed at the material for a new skill, and its lift plan is what built the next one. A skill whose entire job is deciding what to adopt earned its place by adopting something on day one.
+You get one decision per idea: **borrow** the idea, **build** your own version, **install** the thing directly, or **skip** it. Then you choose whether to plan it further, borrow it now, or implement it.
+
+A review skill would grade the artifact on its own merits. `learn` grades it against what you already have. The first time I ran it, I pointed it at the material for a new skill, and its plan is what built that skill.
 
 ---
 
 ## Anatomy of a skill
 
-A skill is a `SKILL.md` file with YAML frontmatter and a body. The frontmatter is where the routing and safety live.
+A skill is a `SKILL.md` file with YAML frontmatter and a body. The frontmatter handles routing and permissions.
 
 ```yaml
 ---
@@ -67,16 +68,14 @@ disable-model-invocation: false
  Reference files for detail the model loads only when needed.]
 ```
 
-Four things matter in that block:
-
-- **`description` is the trigger surface.** This is what the model matches a user request against. It is not marketing copy. Front-load the verbs and exact phrases that should fire it, and name what should *not* fire it. A vague description is the number-one cause of the wrong skill firing or the right one staying silent.
-- **`model` or `agent` is mandatory.** An unpinned skill silently runs on your most expensive model every time. Pin judgment work to your strongest model, code to a mid model, routing and summarization to a fast one. (See model pinning below.)
-- **`allowed-tools` is the permission surface.** Give a skill the tools it needs and no more. A skill that only wraps one CLI does not need write access to your whole filesystem.
-- **`disable-model-invocation`** marks a skill as user-invoked only (`/skill-name`), which you want for anything destructive or expensive that should never auto-fire.
+- **`description` is what triggers the skill.** The model matches a request against it. Put the verbs and exact phrases that should fire it first, and name what should *not* fire it. A vague description is the most common reason the wrong skill fires or the right one stays silent.
+- **`model` or `agent` is mandatory.** A skill without one runs on your most expensive model every time. Use your strongest model for judgment, a mid model for code, and a fast one for routing and summaries.
+- **`allowed-tools` sets its permissions.** Give a skill the tools it needs and no more. One that wraps a single CLI doesn't need write access to your whole filesystem.
+- **`disable-model-invocation`** means only you can run it, with `/skill-name`. Use it for anything destructive or expensive.
 
 ### Progressive disclosure inside a skill
 
-A skill body should be short. Detail goes in reference files the model reads only when the task reaches that branch:
+Keep the body short. Detail goes in reference files the model reads only when the task gets there:
 
 ```
 skills/research-sweep/
@@ -86,15 +85,13 @@ skills/research-sweep/
     synthesis.md        # the two-pass synthesis spec
 ```
 
-The same attention-budget logic that governs the top-level config governs the inside of a skill. Load the minimum; branch into detail on demand.
-
 ### The final-input contract
 
-A skill that changes something outside the machine (pushes a branch, deploys, calls an API that writes) takes exact, finished input and never composes it. The skill is the hands, not the author. Put this contract at the top of the skill body so it cannot be invoked with a vague "deploy the thing" and left to fill in the gaps. The judgment stays where it belongs.
+A skill that changes something outside the machine (pushes a branch, deploys, calls an API that writes) takes exact, finished input and never composes it. Put that at the top of the skill body, so a vague "deploy the thing" gets refused.
 
 ---
 
-## Model pinning
+## Which model to pin
 
 | Task type | Pin to |
 |-----------|--------|
@@ -104,17 +101,15 @@ A skill that changes something outside the machine (pushes a branch, deploys, ca
 | Status, audit, long-output reports | a mid model (small models truncate) |
 | Log and file summarization, simple CLI runs | a fast model |
 
-The rule of thumb: judgment goes to your best model. Fast models orchestrate and route work; they do not make judgment calls.
-
 ---
 
-## Keeping the library refined
+## Keeping the library current
 
-A skill is not done when it ships. It drifts: the API it wraps changes, the trigger turns out too broad, a correction reveals a gap. The cookbook treats skill maintenance as a first-class loop with four tools, each doing a different job.
+Skills go stale. The API they wrap changes, a trigger turns out to be too broad, or a correction shows a gap. I keep up with a linter, the learning loop, guardrails on automatic edits, and a weekly review.
 
-**Mechanical linting.** A `lint-skill` pass checks the structural invariants: is the frontmatter valid, is a model or agent pinned, are protected blocks balanced, does the description actually contain trigger phrases. This is the cheap, always-run gate.
+**A linter.** A `lint-skill` pass checks that the frontmatter is valid, a model or agent is pinned, protected blocks are balanced, and the description contains trigger phrases. It's cheap, so it always runs.
 
-**The learning loop.** When you correct the agent, the [learning loop](05-learning-loop.md) attributes the failure to a root cause and edits the skill *at the source*. The attribution is what makes the fix land in the right place:
+**The learning loop.** When you correct the agent, the [learning loop](05-learning-loop.md) works out what caused the failure and edits the skill there:
 
 | If the failure was... | The fix lands in... |
 |-----------------------|---------------------|
@@ -123,11 +118,11 @@ A skill is not done when it ships. It drifts: the API it wraps changes, the trig
 | wrong tool access | the `allowed-tools` / `model` **frontmatter** |
 | external (API down, missing dep) | nowhere in the skill. Log it; fix the environment. |
 
-That last row is the one most loops get wrong. An external failure logged as a skill bug makes a later pass "fix" a skill that was never broken.
+A lot of loops get the last row wrong. If you log an outage as a skill bug, a later pass will "fix" a skill that was never broken.
 
-**Guarded optimization.** Over many corrections, a skill body accumulates edits. Two guardrails keep it from rotting:
+**Guardrails on automatic edits.** A skill body collects edits over time, so limit what the loop can change:
 
-- **Protected blocks.** Load-bearing invariants (a final-input contract, a NEVER rule, a model pin) get fenced so the loop cannot erode them:
+- **Protected blocks.** Fence the parts that must not change (a final-input contract, a NEVER rule, a model pin) so the loop can't touch them:
 
   ```
   <!-- protected:start reason="safety contract" -->
@@ -135,17 +130,14 @@ That last row is the one most loops get wrong. An external failure logged as a s
   <!-- protected:end -->
   ```
 
-- **A rejected-edit buffer.** When you veto a proposed change, it gets logged so no future session re-proposes the same dead end. Before promoting any edit, the loop checks the buffer first.
+- **A list of rejected edits.** When you veto a change, log it. The loop checks that list before it proposes anything, so it doesn't bring you the same idea twice.
 
-And one anti-pattern to enforce: **delta edits, not section rewrites.** When a correction lands, change the one line or append the one bullet. Do not regenerate the whole section to "incorporate" it. Letting a model rewrite a doc each iteration drives it toward shorter, blander, lossier versions. Patch; do not regenerate.
+Also, make small edits. When a correction lands, change the one line or add the one bullet. If you let a model rewrite the whole section each time, it gets shorter and blander and loses detail.
 
-**Periodic consolidation.** On a cadence (weekly works), a consolidation pass reviews the library as a whole, not one skill at a time: what overlaps, what has gone stale, what two skills should become one, what should be retired. This is the subtraction work that the per-correction loop cannot see, because it only ever looks at one skill. It is the difference between a library that compounds and one that just grows.
+**A regular look at the whole library.** Weekly works. What overlaps, what has gone stale, which two skills should be one, and what should go? The per-correction loop only ever sees one skill, so it can't catch this.
 
 ---
 
-## Ship / scrub
+## If you share yours
 
-- The anatomy, the final-input contract, the model-pinning table, and the four-tool maintenance loop are all generic. Ship as-is.
-- The specific skill names in your library are personal. Share the *pattern* of a skill, and a few genuinely generic example skills (see [`skills/`](../skills/)), not your whole list.
-- If a skill body references a private path, host, or system, genericize it before sharing the skill file.
-- The `learn` skill's four-step lift plan (resolve, map, extract deltas, red-team) and its borrow/build/install/skip gate are generic; scrub the private notes, skills, or memory it reaches into in the mapping step.
+Share the pattern and a few generic examples like the ones in [`skills/`](../skills/). Your full list of skill names says a lot about what you work on. Check each file for private paths, hosts and systems first. The mapping step of a `learn` skill is an easy one to miss, because it points at your own notes and memory.

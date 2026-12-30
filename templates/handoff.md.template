@@ -1,4 +1,4 @@
-# Handoff — <from-lane> to <to-lane>
+# Handoff: <from-lane> to <to-lane>
 
 <!-- One markdown note per handoff, dropped in the receiving lane's inbox. The receiving lane reads it
      on its next tick. Lanes coordinate through files, not live messages, so a handoff waits patiently

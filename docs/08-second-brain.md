@@ -1,8 +1,8 @@
-# 08 — The second brain
+# 08. The second brain
 
-[mneme](07-session-search-mneme.md) searches your sessions. This searches everything else: the vault. Your notes, your memories, your learnings, your project docs, all of it. By the time a vault reaches tens of thousands of files, `grep` is not enough. Related ideas use different words, a concept is spread across five notes, and exact-string search misses everything that does not match the term you happened to type. The second brain makes the whole vault semantically searchable from inside a session.
+[mneme](07-session-search-mneme.md) searches your sessions. This searches the vault: your notes, memories, learnings, and project docs. Once you have tens of thousands of files, `grep` isn't enough. Related notes often use different words, and an exact search only finds the term you typed.
 
-This is the payoff of the whole "files are ground truth" commitment. Because every memory and learning and journal is written to the vault as markdown, embedding the vault makes all of it retrievable by meaning. The agent can search its own knowledge.
+Every memory, learning and journal is already in the vault as markdown, so embedding the vault lets the agent search all of it by meaning.
 
 ---
 
@@ -30,31 +30,31 @@ Claude Code session
 
 ---
 
-## The stack, layer by layer
+## The parts
 
-**The vault is canonical.** Everything writes here first, as plain markdown. The embedding pipeline is downstream of the files. That means the store is human-readable, version-controlled, and not locked to any embedding model. You can swap the whole retrieval stack and lose nothing, because the source of truth is the files, not the index.
+**The vault comes first.** Everything is written there as plain markdown, and the index is built from it. You can replace the whole search stack and lose nothing.
 
-**The indexer runs on the GPU box.** A nightly job chunks each changed file, computes a dense embedding and a sparse BM25 representation, and upserts to Qdrant. Incremental, so it only touches what changed.
+**The indexer runs on the GPU box.** A nightly job splits each changed file into chunks, computes a dense embedding and a sparse BM25 representation, and writes them to Qdrant. It only touches what changed.
 
-**Qdrant holds three signals.** A dense vector (semantic similarity), a sparse vector (exact-term match), and a payload with the file path and text. A cross-encoder reranker sits on top. Collections are versioned (`v1`, `v2`, ...) and a named alias points at the current one, so promoting a new index is transparent to every consumer.
+**Qdrant holds the index.** Each chunk has a dense vector (similar meaning), a sparse vector (exact terms), and a payload with the file path and text. A cross-encoder reranks the results. Collections are versioned (`v1`, `v2`, ...) and an alias points at the current one, so you can switch to a new index without changing the clients that use the alias.
 
-**Search has modes.** `dense` (pure similarity), `hybrid` (dense plus BM25, merged), and `agentic` (the query is decomposed and expanded, then hybrid retrieval, then the cross-encoder reorders). Agentic is the default for a session: it handles a vague natural-language question better than raw similarity.
+**Search has three modes.** `dense` is pure similarity. `hybrid` is dense plus BM25, merged. `agentic` breaks the query down and expands it, runs hybrid search, and then reranks. Agentic is the default in a session because it handles a vague question better.
 
-**The proxy is thin.** On the workstation, the MCP server is a small HTTP client. No local model, no local vector DB. It translates tool calls to REST, resolves the GPU box's file paths to local ones for document retrieval, and does one clever thing on top: MOC rollup.
+**The proxy is thin.** On the workstation, the MCP server is a small HTTP client with no local model and no local vector database. It turns tool calls into REST calls, maps the GPU box's file paths to local ones, and does the MOC rollup below.
 
 ---
 
 ## MOC rollup
 
-When a hub note (an index, a map-of-content, a README) surfaces in the results, the proxy reads it, parses its `[[wikilinks]]`, resolves them to vault paths, and appends those linked notes to the result. It does not displace the original ranking; the children get appended at the tail, with caps (only the top few hubs expand, a bounded number of children listed and fetched).
+When a hub note (an index, a map of content, a README) comes up in the results, the proxy reads it, follows its `[[wikilinks]]`, and adds the linked notes to the end of the results. The original ranking stays the same. There are limits: only the top few hubs expand, and each one adds a bounded number of notes.
 
-This exploits the graph structure of the vault. A hub note is a hand-curated cluster. When you hit one, following its links gives you the cluster around the answer, not just the single note that matched. You get contextually complete retrieval without knowing in advance which leaf notes to ask for.
+A hub note is a set of related notes somebody picked by hand. Following its links pulls in related notes you didn't search for.
 
 ---
 
-## The closed loop
+## Memory and learning feed the vault
 
-This is where the [memory](04-memory.md), [learning](05-learning-loop.md), and [continuity](06-continuity.md) systems pay off together:
+[Memory](04-memory.md), [learning](05-learning-loop.md), and [continuity](06-continuity.md) all write to the vault, and the indexer picks them up:
 
 ```
 a correction → a feedback memory in the vault
@@ -68,20 +68,16 @@ next session: "what did we decide about the backup pipeline?"
      even though they use their own words and you forgot the filename
 ```
 
-Keyword search needs you to remember the term. Vector search finds it by meaning. That difference is what turns a folder of notes into a brain.
+---
+
+## Running the index
+
+**A thin client with the model somewhere else.** The model and the database live on a machine with a GPU, and the workstation runs only the proxy. To upgrade the embedding model you reindex on the GPU box, and no client code changes. The box has to be reachable, which a private network handles.
+
+**Update every client when you upgrade.** When you promote a new collection or move the alias, any machine or CLI that names a default collection has to change in the same pass. If you miss one, the old collection still answers with worse results and nothing errors.
 
 ---
 
-## Two design choices worth copying
+## If you share yours
 
-**Thin client, remote inference.** The model and the DB live on a machine with a GPU. The workstation runs only the proxy. Upgrading the embedding model means reindexing on the GPU box; no consumer code changes. The trade is that you need that box reachable (a private network handles this); the win is a single place to upgrade and a tiny footprint on the laptop.
-
-**Fleet sync is part of the deployment.** When you promote a new collection or swap the alias, every consumer (each machine's proxy, each CLI) has to update its default collection in the same pass. The failure mode is quiet: the old collection still answers, just with worse recall, because the alias now points somewhere the consumers are not looking. Treat consumer sync as the last step of the upgrade, not an optional follow-up.
-
----
-
-## Ship / scrub
-
-- The architecture (canonical vault, thin proxy, hybrid plus rerank, MOC rollup, fleet-sync contract) is generic and worth publishing in full.
-- Scrub the GPU host, the IP, the collection names, and the proxy paths to placeholders.
-- The vault itself is your knowledge and your private data. Never ship it or the index. Ship the architecture and the proxy pattern.
+The architecture is fine to publish. Take out the GPU host, the IP, the collection names, and the proxy paths. Never publish the vault or its index.

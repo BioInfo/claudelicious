@@ -1,6 +1,6 @@
 # Time Estimation
 
-Estimate at Claude Code speed, not hand-coding speed. Don't pad for "setup", "debugging", "integration" — those collapse to near-zero when Claude is writing the code.
+Estimate at Claude Code speed, not hand-coding speed. Don't pad for "setup", "debugging", "integration" - those collapse to near-zero when Claude is writing the code.
 
 The real wall-clock budget is the slow stuff: model downloads, GPU-hours, external API rate limits, long inference, human review checkpoints. That's what to scope around.
 

@@ -11,5 +11,5 @@ and ask whether something changed, rather than re-proposing. See docs/05.
 ## [REJ-YYYYMMDD-NNN] <one-line: the edit that was vetoed>
 - **Target file:** <the file the rejected edit would have touched>
 - **Proposed:** <what was going to change>
-- **Reason vetoed:** <why — in the user's words where possible>
+- **Reason vetoed:** <why - in the user's words where possible>
 - **Date:** YYYY-MM-DD

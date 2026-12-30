@@ -1,8 +1,8 @@
-# grill-me — how to use it
+# grill-me: how to use it
 
-A skill that interrogates you about a plan or design one question at a time, recommends an answer for each, and walks the decision tree branch by branch until every open decision is settled. It runs before a plan solidifies. The output is a short Resolved-decisions summary you can drop straight into a plan or an implementation.
+A skill that asks you about a plan or design one question at a time, recommends an answer to each, and keeps going until every open decision is settled. Use it before you start building. You get a short list of resolved decisions to paste into a plan.
 
-Built because the expensive failure mode for fast builders is committing to an under-specified plan and discovering the branch you skipped three files into the work. Plan mode explores and proposes. A premortem imagines failure after you have roughly decided. Neither forces you to resolve the open decisions, in order, before you start. This does.
+I built it because it's easy to commit to a vague plan and find the decision you skipped three files into the work. Plan mode explores and proposes, and a premortem imagines failure after you've roughly decided. This one makes you settle the open decisions, in order, before you start.
 
 ## Credit
 
@@ -15,7 +15,7 @@ git clone https://github.com/BioInfo/claudelicious.git
 cp -r claudelicious/skills/grill-me ~/.claude/skills/
 ```
 
-The skill is **user-invoked only** (`disable-model-invocation: true`) — it will not auto-fire. You trigger it on purpose.
+The skill is **user-invoked only** (`disable-model-invocation: true`), so it only runs when you ask for it.
 
 ## How a run goes
 
@@ -33,8 +33,8 @@ Then it:
 
 It stops when every branch is resolved and you both share the same picture of the plan. Then it emits:
 
-- **Resolved decisions** — one bullet per settled choice (the answer, not the deliberation).
-- **Open / deferred** — anything you punted, so it does not get silently lost.
+- **Resolved decisions** - one bullet per settled choice (the answer, not the deliberation).
+- **Open / deferred** - anything you punted, so it does not get silently lost.
 
 ## When to use it
 
@@ -44,11 +44,11 @@ It stops when every branch is resolved and you both share the same picture of th
 
 ## When not to use it
 
-- Small, reversible edits — the ceremony is not worth it.
-- After you have already decided and want failure modes surfaced — that is a premortem, not a grilling.
+- Small, reversible edits - the ceremony is not worth it.
+- After you have already decided and want failure modes surfaced - that is a premortem, not a grilling.
 - Pure exploration where you do not yet have a plan to interrogate.
 
 ## Design notes
 
-- Pinned to a high-capability model and runs in the main session, because it is a live back-and-forth, not a one-shot generation. It is not delegated to a subagent — a subagent cannot hold the conversation.
+- Pinned to a high-capability model and runs in the main session, because it is a live back-and-forth, not a one-shot generation. It is not delegated to a subagent - a subagent cannot hold the conversation.
 - Kept deliberately short. It is a behavioral prompt, not a multi-phase procedure. The value is the discipline (one question, recommend an answer, read the code, resolve the tree), not the word count.

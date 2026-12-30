@@ -1,62 +1,58 @@
 # Philosophy
 
-Three ideas hold the whole system together. If you take nothing else from this repo, take these. Everything in `docs/` is an application of one of them.
+These are the ideas behind the Claude Code setup in this repo. I call the setup a harness: everything around the model. Ideas 1 to 3 cover one harness, and idea 4 covers running several.
 
 ---
 
-## 1. A system, not a chat box
+## 1. Build a system around the model
 
-There is a ladder of how people work with these models:
+People work with these models at one of these levels:
 
 ```
 Chatbot  →  Copilot  →  Agent  →  Harness  →  Dark Factory
 ```
 
-Level 2, Copilot, is where most people stop, and it is the most dangerous level. You feel transformed. What you actually adopted was a faster keyboard. That is better tooling, not a different way of working, and it is easy to mistake one for the other.
+Most people stop at level 2, Copilot. You ask a question and paste in the answer. You're faster, but you work mostly the same way you did before.
 
-This cookbook is about levels 3 through 5: the model inside a harness that knows you, that holds your context, that runs without you in the room. The shift it describes is the one where AI stops being something you open and starts being something you wear.
-
-Move one level from where you are. Not five.
+At levels 3 through 5 the model works inside a harness that keeps your rules and context and can run without you.
 
 ---
 
 ## 2. The attention budget
 
-Every standing instruction you put in front of the model costs attention on every single turn, whether or not that turn needs it. Context is finite. A rule that helps one task in fifty is paid for by the other forty-nine.
+Every standing instruction costs attention on every turn, whether or not that turn needs it.
 
-So the architecture is **progressive disclosure**:
+Load the detail only when a task needs it (**progressive disclosure**):
 
-- The always-loaded file at the top stays short.
-- Detail lives one layer down, in `rules/*.md`, in a skill's reference files, in a doc the agent reads only when the task calls for it.
-- You prune by relevance-per-turn and by conflict, not toward a line count.
+- The file that always loads stays short.
+- Detail lives one layer down, in `rules/*.md`, in a skill's reference files, or in a doc the agent reads only when the task calls for it.
+- You cut a rule because it's rarely relevant or because it conflicts with another one.
 
-The top-level config file is a contract, not a dumping ground. The moment it tries to hold everything, it holds nothing, because the signal drowns.
+If the top file tries to hold everything, the agent stops following it.
 
 ---
 
-## 3. More is not better
+## 3. A smaller library works better
 
-Compounding does not mean accumulating. It means keeping the ones that work and ruthlessly cutting the ones that do not.
+Cut the skills you don't use.
 
-A skill library is a set of business processes, encoded. Nobody runs a healthy organization by only ever adding processes and never retiring one. The same discipline applies here: a library of well over a hundred skills is not stronger than one a third that size if half of them never fire, overlap, or contradict each other. The reduction is the point. A smaller, sharper set is faster to reason over, cheaper to maintain, and easier to trust.
+A skill is a written procedure, and old ones need to be retired. A library of well over a hundred skills isn't stronger than one a third that size if half of them never fire, overlap, or contradict each other. The smaller one is faster to search, cheaper to maintain, and easier to trust.
 
-This is why [skills](docs/02-skills.md) are the centerpiece of the cookbook, and why the [learning loop](docs/05-learning-loop.md) is built to refine existing skills at the source rather than spawn new ones.
+The [learning loop](docs/05-learning-loop.md) fixes a [skill](docs/02-skills.md) you already have before it adds a new one.
 
 ---
 
 ## 4. The judgment budget
 
-The second half of this cookbook adds a fourth idea, and it is the first three read one level up.
+When several harnesses run unattended, you run out of attention before the model does. Every question an agent brings you costs attention on the day it lands, and if they bring you everything, you stop reading.
 
-When you run one harness, the scarce resource is the model's attention, and idea 2 is how you spend it. When you run several at once, unattended, the scarce resource becomes yours. Every question a lane escalates costs operator attention on the day it lands. A fleet that escalates everything has re-created the exact problem the attention budget solves, one floor higher: the signal drowns, and now it drowns in your inbox instead of the model's context.
-
-So the answer is the same answer, aimed at the human this time. Progressive disclosure of the operator. The harness governs the model's attention with a short standing context and detail one layer down. The [charter](docs/20-the-autonomy-charter.md) governs your judgment with a written boundary: the lane decides what it can, surfaces only what it must, and loads you only when the moment calls for it. Attention is what you protect at level one. Judgment is what you protect at level five.
+Give each agent a written [charter](docs/20-the-autonomy-charter.md) that says what it can decide alone. It handles those and only brings you the rest.
 
 ---
 
-## The loop underneath all of it
+## The learning loop
 
-These three ideas connect through one flywheel. It is the thing that makes the harness compound instead of just accumulate.
+When you correct the agent, this happens:
 
 ```
 You correct the agent once
@@ -77,16 +73,8 @@ the vault gets embedded and becomes semantically searchable
 the next session starts already knowing what this one learned
 ```
 
-There is a second way into the same loop once lanes run on their own. When an autonomous lane escalates something its [charter](docs/20-the-autonomy-charter.md) should have handled, the fix is a charter edit at the source, the same move a corrected skill gets. Escalations feed the flywheel the way corrections do.
+Agents that run on their own feed the same loop. When one brings you something its [charter](docs/20-the-autonomy-charter.md) should have covered, you edit the charter, the same way you'd edit a skill after a correction.
 
-Two supporting commitments make the loop trustworthy:
+**The files are the source of truth.** The vault is plain markdown under version control, and no model or vendor owns it. The search index is built from the files and can be rebuilt from them. You can read everything the harness knows with `cat`.
 
-**Files are ground truth.** The vault is the canonical store: human-readable markdown, version-controlled, not locked to any model or any vendor. Embeddings are downstream of the files, never a replacement for them. You can read everything the harness knows with `cat`.
-
-**Determinism where it matters.** A written rule loses to habit under load. The things that must happen every time, never delete recursively, inject the current date, scan for secrets before a push, get a hook, not a sentence. Prose persuades; hooks enforce.
-
----
-
-The whole practice reduces to four words you can apply at GPU scale or at strategy scale:
-
-**Change. Measure. Decide. Repeat.**
+**If it must happen every time, use a hook.** A model under load will skip a written rule. Blocking recursive deletes, injecting the current date and scanning for secrets before a push are all hooks.

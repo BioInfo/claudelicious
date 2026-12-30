@@ -1,12 +1,10 @@
-# 04 — Memory
+# 04. Memory
 
-A model has no memory between sessions. The harness gives it one, and the design choice that makes it work is almost boring: the memory is a folder of plain markdown files, one fact per file, with a one-line index. No database, no embedding required to read it, nothing you cannot open with `cat`.
-
-Memory is the boring superpower. A harness that remembers what you decided last week outperforms a smarter one that starts cold every morning. This doc is the schema and the discipline that keeps it from rotting into noise.
+A model has no memory between sessions, so the harness gives it one. It's a folder of plain markdown files, one fact per file, with a one-line index. You can open everything with `cat`.
 
 ---
 
-## The shape
+## What it looks like
 
 ```
 memory/
@@ -18,7 +16,7 @@ memory/
   user_*.md            # your preferences and identity
 ```
 
-Every file carries frontmatter:
+Every file has frontmatter:
 
 ```yaml
 ---
@@ -29,26 +27,26 @@ metadata:
 ---
 ```
 
-The `description` is the signal. It is what a future session reads first to decide whether the file is relevant, so it has to make sense on its own.
+The `description` is what a future session reads first to decide whether the file is relevant, so it has to make sense without the body.
 
 ---
 
-## Index, not content
+## Keep the index short
 
-`MEMORY.md` is loaded into context at the start of every session. That makes it expensive, so it holds index lines, never content:
+`MEMORY.md` loads at the start of every session, so it holds one line per memory and nothing else:
 
 ```markdown
 - [feedback_backup_heartbeat.md](feedback_backup_heartbeat.md) — gate the success
   heartbeat on the whole pipeline, not just the last step. See [[reference_backup]].
 ```
 
-One line, a link, a hook. The detail lives in the file the line points to, loaded only when a session actually needs it. This is the [attention budget](../PHILOSOPHY.md) applied to memory: the always-loaded layer stays lean, detail loads on demand. When the index grows past its ceiling, old lines move to an archive file. They are never deleted, only moved.
+The detail lives in the file the line points to, and it loads when a session needs it. A short index leaves [more attention for the task](../PHILOSOPHY.md). When the index gets too long, old lines move to an archive file. They're never deleted.
 
 ---
 
-## The type taxonomy drives the body
+## Four types
 
-Four types, and the type tells you how to write the body.
+The type tells you how to write the body.
 
 | Type | Holds | Body |
 |------|-------|------|
@@ -57,7 +55,7 @@ Four types, and the type tells you how to write the body.
 | `reference` | a stable fact about a tool or system | dense and factual, present tense, no Why/How needed |
 | `user` | a preference or identity fact | a declarative statement |
 
-The `feedback` convention is the one that earns its keep. A correction without a "why" is a sticky note that informs but does not guide. The "why" gives the next session the failure case, so it understands the rule instead of just obeying it. The "how to apply" makes it actionable without the original context.
+`feedback` is the most useful one. A correction without a "why" tells the next session what to do and leaves it guessing about when.
 
 ```markdown
 [The rule, in one present-tense paragraph.]
@@ -71,24 +69,22 @@ The `feedback` convention is the one that earns its keep. A correction without a
 
 ## One fact per file
 
-Each file holds one durable lesson or one system's state. Two lessons from the same session become two files. This is not tidiness for its own sake. When a later session resolves or supersedes a claim, you want to retire that one file cleanly, rewrite it to "resolved," update its index line, and move on. A file that crammed three unrelated facts together cannot be retired without invalidating the two that are still true. Multi-fact files are how a memory store starts asserting stale state.
+Two lessons from the same session become two files. Later, when something is resolved or replaced, you can mark that one file as resolved, update its index line, and move on. If a file holds three unrelated facts, you can't retire one without losing the two that are still true, so the outdated one stays in.
 
 ---
 
-## Wikilinks make a graph
+## Links between notes
 
-Files cross-reference with `[[basename]]` links, by basename so they survive folder moves. A feedback file links to the reference it corrects. An index line links to a sibling for context. Over time this turns a flat folder into a small knowledge graph, and the search layer can walk it: when a hub note surfaces in a search, the system can follow its links and surface the cluster around it (see [08](08-second-brain.md)).
-
----
-
-## Curation is a real job
-
-Without maintenance, the index bloats, the system truncates it, and your most recent (often most relevant) memories get cut. So curation is a first-class operation, not an afterthought. On a cadence, a pass trims the index: compress verbose lines, archive old ones, never delete content. A dedicated curator routine owns this. The reader-and-router over the whole durable store is what lets a session ask "what do I know about X" across memory, learnings, and rules without grepping four folders by hand.
+Files link to each other with `[[basename]]`, by basename so the links survive folder moves. A feedback file links to the reference it corrects, and an index line links to a related note. Over time this gives you a small graph that search can walk. When a hub note comes up in a search, the system can follow its links and show the notes around it (see [08](08-second-brain.md)).
 
 ---
 
-## Ship / scrub
+## Curation
 
-- The schema, the taxonomy, the index-not-content rule, the wikilink and curation patterns are all generic. Ship them, with the templates in [`templates/memory/`](../templates/memory/).
-- Your actual memories are personal. Do not ship the folder. Ship the schema and two or three sanitized example files so people see the shape.
-- A `user_*` file by definition holds personal data. Never publish those.
+Without maintenance the index grows, the system truncates it, and your newest memories get cut. So a regular pass trims it: shorten long lines, archive old ones, never delete content. I have a curator routine that does this. A separate reader lets a session ask "what do I know about X" across memory, learnings, and rules without grepping four folders.
+
+---
+
+## If you share yours
+
+Share the schema, two or three cleaned-up examples, and the templates in [`templates/memory/`](../templates/memory/). Keep the folder private. A `user_*` file is personal data by definition, so never publish one.

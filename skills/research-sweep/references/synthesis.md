@@ -1,21 +1,21 @@
-# research-sweep — two-pass synthesis spec
+# research-sweep: two-pass synthesis spec
 
 <!-- Loaded by SKILL.md step 4. Two passes, because a mechanical rollup and a
      judgment synthesis are different jobs and conflating them produces a flat
      "here are some links" summary. -->
 
-## Pass A — mechanical rollup
+## Pass A: mechanical rollup
 
 Collect, do not yet interpret. For the topic, assemble:
 
 - the claims that appeared, each tagged with the sources that made it
 - the points of agreement across sources
 - the points of disagreement, with who said what
-- the single-source claims (flagged as such — these need a caveat or a cut)
+- the single-source claims (flagged as such - these need a caveat or a cut)
 
 This pass is bookkeeping. No opinions yet.
 
-## Pass B — judgment synthesis
+## Pass B: judgment synthesis
 
 Now interpret the rollup into a summary that earns the reader's time:
 

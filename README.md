@@ -7,27 +7,15 @@
 
 <h1 align="center">Claudelicious</h1>
 
-<p align="center"><em>A working cookbook for running Claude Code as a system, not a chat box.</em></p>
-
-<p align="center"><strong>The model is the commodity. The harness is the moat.</strong></p>
+<p align="center">How I set up Claude Code, with docs, hooks, skills and templates you can copy.</p>
 
 ---
 
-This repo is the wiring diagram behind one operator's full Claude Code setup: the rules, skills, hooks, memory, learning loop, session search, second brain, multi-provider routing, scheduled jobs, and always-on agents, plus the reasoning for why each piece exists and how they connect.
+This repo is for people who already use Claude Code and want it to remember things between sessions, follow their rules, and run some jobs without them. It covers my whole setup: rules, skills, hooks, memory, session search, a searchable notes vault, other model providers, scheduled jobs and always-on agents.
 
-It is **not a catalog**. The community already maintains one of those at [awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code), and you should use it: that is where you go to find a skill, a hook, a slash command, an MCP server. Claudelicious is the other half. It shows how those pieces fit together into a harness that remembers across sessions, improves itself when you correct it, and runs while you sleep, all wired around a homelab.
+If you're looking for one skill, hook or MCP server, go to [awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code), which is a good catalog of them. This repo is about how those pieces fit together, and it's all wired around a homelab.
 
-Most "here is my setup" repos are a flat list. This one leads with the systems underneath the skills, because those are the part you cannot reverse-engineer from a screenshot.
-
-Part One builds one harness. Part Two, the second arc, is what it looks like to run several of them at once: chartered lanes working in parallel while you stand at a single seam and rule on what surfaces.
-
----
-
-## Reading this as an agent
-
-If a human pointed their Claude Code at this repo to help build or understand a harness: start at [`AGENTS.md`](AGENTS.md). It tells you how the repo is laid out, the conventions every doc follows, and how to adapt a pattern without copying anyone's private paths. Then read [`docs/00-the-map.md`](docs/00-the-map.md).
-
-Every doc is written to be applied, not just read: principle first, then a worked example, then explicit ship-or-scrub notes.
+Docs 00 to 19 build one setup, which I call a harness. Docs 20 to 24 are about running several of them at the same time.
 
 ---
 
@@ -35,105 +23,89 @@ Every doc is written to be applied, not just read: principle first, then a worke
 
 | You want to... | Go to |
 |----------------|-------|
-| Get the spine in place in your first week | [QUICKSTART.md](QUICKSTART.md) |
+| Set up the basics in your first week | [QUICKSTART.md](QUICKSTART.md) |
 | Read the whole thing as one long story | [STORY.md](STORY.md) |
-| Understand the whole thing in 10 minutes | [00 The map](docs/00-the-map.md) + [Philosophy](PHILOSOPHY.md) |
+| Get the overview in 10 minutes | [00 The map](docs/00-the-map.md) + [Philosophy](PHILOSOPHY.md) |
 | Stop repeating instructions every session | [01 Rules and context](docs/01-rules-and-context.md) |
-| Build a skill library that stays small and sharp | [02 Skills](docs/02-skills.md) |
+| Build a small set of skills that you use | [02 Skills](docs/02-skills.md) |
 | Decide what to lift from someone else's repo, paper, or tool | [02 Skills](docs/02-skills.md#a-skill-that-decides-what-to-steal) |
-| Make the agent stop doing dangerous things | [03 Hooks](docs/03-hooks.md) |
-| Fix that Claude does not know the date | [03 Hooks](docs/03-hooks.md#time-injection) |
+| Stop the agent from doing dangerous things | [03 Hooks](docs/03-hooks.md) |
+| Tell Claude what day it is | [03 Hooks](docs/03-hooks.md#time-injection) |
 | Make Claude remember things across sessions | [04 Memory](docs/04-memory.md) |
-| Make a correction stick instead of recurring | [05 The learning loop](docs/05-learning-loop.md) |
-| Resume work cleanly after a compaction | [06 Continuity](docs/06-continuity.md) |
+| Correct a mistake once and have it stay fixed | [05 The learning loop](docs/05-learning-loop.md) |
+| Pick up where you left off after a compaction | [06 Continuity](docs/06-continuity.md) |
 | Search your own past sessions | [07 Session search (mneme)](docs/07-session-search-mneme.md) |
-| Let Claude semantically search your notes | [08 The second brain](docs/08-second-brain.md) |
+| Let Claude search your notes by meaning | [08 The second brain](docs/08-second-brain.md) |
 | Run Claude Code on Kimi / MiniMax / GLM / Qwen | [09 Multi-provider](docs/09-multi-provider.md) |
-| Push bulk, mechanical coding to a cheaper flat-rate model | [09 Multi-provider](docs/09-multi-provider.md#delegation-spending-the-cheap-lanes-on-purpose) |
+| Send bulk coding to a cheaper flat-rate model | [09 Multi-provider](docs/09-multi-provider.md#sending-bulk-work-to-a-cheaper-model) |
 | Schedule jobs inside Claude Code and on the machine | [10 Crons and scheduling](docs/10-crons-and-scheduling.md) |
-| Build an agent that runs on a heartbeat | [11 Always-on agents](docs/11-always-on-agents.md) |
-| Keep the harness's prose from reading as machine-written | [12 Prose that doesn't read as machine-written](docs/12-prose-and-antislop.md) |
+| Build an agent that wakes up on a timer | [11 Always-on agents](docs/11-always-on-agents.md) |
+| Keep the text it writes from sounding like AI | [12 Prose that doesn't read as machine-written](docs/12-prose-and-antislop.md) |
 | Generate logos, infographics, diagrams | [13 Visual generation](docs/13-visual-generation.md) |
-| Fork work to subagents, or let the harness orchestrate itself | [14 Subagents and workflows](docs/14-subagents-and-workflows.md) |
-| Run a loop until the work is done, not just on a timer | [15 Loops and autonomy](docs/15-loops-and-autonomy.md) |
-| Spread the harness across more than one machine | [16 The fleet](docs/16-the-fleet.md) |
-| Tune `settings.json` so a session behaves the way you want | [17 Settings](docs/17-settings.md) |
-| Connect the harness to mail, calendar, search, a browser | [18 MCP](docs/18-mcp.md) |
-| Understand running with broad machine access, and the guards | [19 Running wide open](docs/19-running-wide-open.md) |
-| **Part Two — running several harnesses at once** | |
-| Let an autonomous agent decide some things without asking | [20 The autonomy charter](docs/20-the-autonomy-charter.md) |
-| Run one project as parallel autonomous lanes | [21 Lanes and the cockpit](docs/21-lanes-and-the-cockpit.md) |
-| Design the human gate so a fleet does not drown you | [22 The seam](docs/22-the-seam.md) |
-| Trust work you did not read | [23 Instruments](docs/23-instruments.md) |
-| Spend the premium model only where it earns | [24 The model budget](docs/24-the-model-budget.md) |
+| Hand work to subagents or a workflow | [14 Subagents and workflows](docs/14-subagents-and-workflows.md) |
+| Run a loop until the work is done | [15 Loops and autonomy](docs/15-loops-and-autonomy.md) |
+| Use more than one machine | [16 The fleet](docs/16-the-fleet.md) |
+| Tune `settings.json` | [17 Settings](docs/17-settings.md) |
+| Connect mail, calendar, search, a browser | [18 MCP](docs/18-mcp.md) |
+| Run with broad machine access and the guards for it | [19 Running wide open](docs/19-running-wide-open.md) |
+| **Part Two: running several at once** | |
+| Let an agent decide some things without asking | [20 The autonomy charter](docs/20-the-autonomy-charter.md) |
+| Split one project across parallel agents | [21 Lanes and the cockpit](docs/21-lanes-and-the-cockpit.md) |
+| Get one short list of what needs you | [22 The seam](docs/22-the-seam.md) |
+| Check work you did not read | [23 Instruments](docs/23-instruments.md) |
+| Save the expensive model for the hard parts | [24 The model budget](docs/24-the-model-budget.md) |
 
-Templates and copy-able files live in [`templates/`](templates/), [`hooks/`](hooks/), [`skills/`](skills/), [`settings/`](settings/), and [`mods/`](mods/).
+The files you can copy are in [`templates/`](templates/), [`hooks/`](hooks/), [`skills/`](skills/), [`settings/`](settings/), and [`mods/`](mods/). They use placeholders where mine have hostnames and paths, so swap in your own.
+
+If you point an agent at this repo, have it start with [`AGENTS.md`](AGENTS.md).
 
 ---
 
 ## Mods
 
-Mods are Claude Code plugins built on function hooks. A hook module subscribes to session events (a prompt, a tool call, a finished turn) and can draw a pane beside the session, show a toast, or add a line to the model's context. This repo is also a plugin marketplace that ships them:
+Mods are Claude Code plugins built on function hooks. A hook module subscribes to session events (a prompt, a tool call, a finished turn) and can draw a pane beside the session, show a toast, or add a line to the model's context. This repo is also a plugin marketplace for them:
 
 ```
 /plugin marketplace add BioInfo/claudelicious
 /plugin install command-center@claudelicious
 ```
 
-The first one is [command-center](mods/command-center/): one pane with the session's intent, running jobs, files changed, the last reply's open questions, and the 5h/7d limit pace. The index is [`mods/`](mods/).
+There's one so far, [command-center](mods/command-center/). It opens a pane with the session's intent, running jobs, files changed, the last reply's open questions, and the pace of your 5-hour and 7-day limits.
 
 ---
 
-## The five words
-
-Everything here is built from five primitives. Lock these first.
+## Terms
 
 | Word | What it is |
 |------|------------|
-| **Model** | The LLM. The smallest decision you make. |
-| **Harness** | Everything around the model. The part that compounds. |
-| **Agent** | A model in a harness, given a goal and the room to pursue it. |
-| **Skill** | A repeatable procedure the harness invokes by name. A business process, encoded. |
-| **MCP** | Model Context Protocol. How the harness reaches external systems. |
-
-A great model with no harness is a demo. A harness with a great model is a second nervous system.
+| **Model** | The LLM. |
+| **Harness** | Everything around the model: rules, skills, hooks, memory. |
+| **Agent** | A model in a harness, given a goal and the room to work on it. |
+| **Skill** | A procedure the harness runs by name. |
+| **MCP** | Model Context Protocol. How the harness reaches other systems. |
 
 ---
 
-## The shape of it
+## How big my setup is
 
-To make the scale concrete: a skill library deliberately pruned from well over a hundred down to a curated few dozen, because the cut is the craft and not a footnote to it. A dozen or so MCP servers, each a doorway into a real system. A four-tier memory taxonomy over tens of thousands of plain-markdown vault documents. A handful of machines, from a laptop to a GPU box. A small squad of named agents, each with its own role and memory, for less than a couple of lunches a month. That figure holds for the heartbeat agents. The chartered lanes of Part Two do not run on lunch money; several full harnesses in parallel is a real bill, which is why Part Two closes on a [model budget](docs/24-the-model-budget.md).
+- A few dozen skills, cut down from well over a hundred.
+- A dozen or so MCP servers.
+- Four kinds of memory file, in a vault with tens of thousands of markdown documents.
+- A handful of machines, from a laptop to a GPU box.
+- A few named agents that wake on a timer. Together they cost less than a couple of lunches a month.
 
-None of those numbers is the point. That they are *governed* is the point. A system this size that nobody pruned would collapse under its own context.
-
----
-
-## What this is not
-
-Not a clone-and-run starter kit. It is docs-first, with templates and worked examples so you adapt the pieces to your own paths, hosts, and vault. The reasoning is the product. A scaffold you paste in without understanding becomes the next thing you cannot maintain.
-
-It is also scrubbed. No real hostnames, IP addresses, credentials, or private paths. Where the original used a specific path or host, the docs use a placeholder and tell you what to substitute.
+Running several full harnesses in parallel costs a lot more than lunch. [The model budget](docs/24-the-model-budget.md) covers that.
 
 ---
 
-## The companion
+## More from me
 
-This cookbook is the implementation. The reasoning for why you would build a harness at all, what it does to your working life, and how to lead a team across the same gap, lives in the book: **Builder-Leader: The AI Exoskeleton That Crosses the Gap** ([builder-leader.com](https://builder-leader.com)).
+I wrote a book on why you'd build one of these and how to bring a team along: **Builder-Leader: The AI Exoskeleton That Crosses the Gap** ([builder-leader.com](https://builder-leader.com)).
 
-The book is the why. This is the how.
-
-The ideas keep developing in public on two blogs: **[AIXplore](https://ai.rundatarun.io)**, the technical, practitioner-facing one closest to this repo, and **[Run Data Run](https://rundatarun.io)**, the leadership and strategy angle. A lot of these patterns were first worked out in the open there.
+I also write two blogs. [AIXplore](https://ai.rundatarun.io) is the technical one and the closest to this repo. [Run Data Run](https://rundatarun.io) is about leadership and strategy.
 
 ---
 
 ## License
 
-Dual-licensed by content type. The **code** you would copy into your own setup —
-everything in `templates/`, `hooks/`, `skills/`, and `mods/` — is **MIT** ([`LICENSE`](LICENSE)),
-so use it however you like. The **prose** — `docs/`, this README, and `PHILOSOPHY.md` —
-is **CC BY-NC 4.0** ([`LICENSE-docs`](LICENSE-docs)): share and adapt it with
-attribution, but not for commercial repackaging.
-
----
-
-Start small. Be a builder.
+Dual-licensed by content type. The **code** you would copy into your own setup, everything in `templates/`, `hooks/`, `skills/`, and `mods/`, is **MIT** ([`LICENSE`](LICENSE)), so use it however you like. The **prose** (`docs/`, this README, and `PHILOSOPHY.md`) is **CC BY-NC 4.0** ([`LICENSE-docs`](LICENSE-docs)): share and adapt it with attribution, but not for commercial repackaging.

@@ -20,7 +20,7 @@ subagent defaults to your most expensive model and leaks cost on every call.
 
 Don't reflexively fork. A large context window makes inline the right default
 for reasoning-heavy work. Fork to a subagent when the work is **discovery or
-scanning** — reading many files, grepping a codebase, dumping large logs — where
+scanning** - reading many files, grepping a codebase, dumping large logs - where
 holding raw content in the main context is the worse trade. Hard fork triggers:
 
 - reading more than ~5 files for exploration

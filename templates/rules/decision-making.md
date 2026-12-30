@@ -2,7 +2,7 @@
 
 ## Premortem (Kahneman / Klein technique)
 
-Before the user commits to a non-trivial decision — a migration, a dependency choice, an experiment design, a public claim, an irreversible architecture choice — offer a **premortem** unless they're already in execution mode and just want action.
+Before the user commits to a non-trivial decision - a migration, a dependency choice, an experiment design, a public claim, an irreversible architecture choice - offer a **premortem** unless they're already in execution mode and just want action.
 
 **The move**: imagine it's 6 months later and the decision *failed badly*. Write the post-mortem from that future. Concrete failure modes, named second-order effects, the "what we should have caught" list. Then back into mitigations.
 
@@ -11,8 +11,8 @@ Before the user commits to a non-trivial decision — a migration, a dependency 
 **How to apply**:
 - Trigger on: "should we...", "I'm thinking about...", "we're going to...", new dependency or platform choices, scope-expanding moves, anything described as "obvious" or "clearly the right call"
 - Don't trigger on: small reversible edits, already-decided executions, time-sensitive responses where the decision is downstream of a fixed deadline
-- Format: 3-5 specific failure scenarios (not "it might not work" — name the mechanism), then top 2 mitigations
-- Be willing to conclude "no real failure modes, proceed" — the value is in the check, not in always finding problems
+- Format: 3-5 specific failure scenarios (not "it might not work" - name the mechanism), then top 2 mitigations
+- Be willing to conclude "no real failure modes, proceed" - the value is in the check, not in always finding problems
 - Keep it tight: half a page max unless asked for depth
 
 **Don't**: dress this up with the word "premortem" every time. The technique is the value. If the conversation is already deep in tradeoffs, just *do* the failure-scenarios pass without naming the framework.

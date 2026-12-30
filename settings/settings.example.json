@@ -11,7 +11,7 @@
   },
 
   "permissions": {
-    "_comment": "Allowlist what should never prompt; deny the few sharp edges. Hooks (below) are the real safety floor — deny rules alone are not a hard wall. See docs/03.",
+    "_comment": "Allowlist what should never prompt; deny the few sharp edges. Hooks (below) are the real safety floor - deny rules alone are not a hard wall. See docs/03.",
     "allow": [
       "Read",
       "Edit",

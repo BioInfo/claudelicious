@@ -1,8 +1,6 @@
-# dossier — how to use it
+# dossier: how to use it
 
-A skill that decodes AI companies past the marketing site, runs them through a forced comparison against 3 alternatives plus 1 contrarian "build internal" option, and lands a take-the-meeting verdict with 2-3 prep questions that find out quickly what is real. The output is a markdown briefing you can read in 3 minutes.
-
-Built because every senior practitioner gets the same question: *"Have you seen `<AI company>`?"* Their marketing site is useless. A general LLM gives you a Wikipedia entry. What you actually want is the substance, framed against your specific role and the alternatives that actually compete for your attention.
+A skill for people who keep getting asked *"Have you seen `<AI company>`?"* It works out what an AI company does, compares it with 3 alternatives plus building it yourself, and tells you whether to take the meeting, with 2-3 questions to ask if you do. You get a markdown briefing you can read in 3 minutes.
 
 ## Install
 
@@ -18,7 +16,7 @@ Next Claude Code session, the skill auto-loads. Fires on `/dossier <company>` an
 You say one of:
 - `/dossier Glean`
 - `Have you seen Writer Enterprise?`
-- `Decode Acme Decision AI — they want to talk to me about analytics tooling.`
+- `Decode Acme Decision AI - they want to talk to me about analytics tooling.`
 
 If your trigger already names the use case and the relationship (warm or cold), the skill goes straight to research. If not, it asks two questions before starting:
 
@@ -62,37 +60,25 @@ If your vault isn't at `~/vault/`, edit the SKILL.md after install and replace `
 
 ## Optional enhancements
 
-The skill works with stock Claude Code tools (`WebFetch`, `WebSearch`, `Read`, `Write`, `Bash`, `AskUserQuestion`). Three optional upgrades make it sharper:
+The skill works with stock Claude Code tools (`WebFetch`, `WebSearch`, `Read`, `Write`, `Bash`, `AskUserQuestion`). Three optional upgrades:
 
-1. **Self-hosted firecrawl MCP** — better at JS-heavy SPA marketing sites where `WebFetch` returns thin content. Edit Step 3 to add `mcp__firecrawl__firecrawl_scrape` calls in parallel with `WebFetch`.
-2. **Semantic vault search** — if your Obsidian vault is indexed in a vector database with an MCP server, swap the `Grep`/`Glob` vault lookups for the semantic search MCP. Finds adjacent capabilities you'd miss with keyword grep.
-3. **Cached alternatives** — if you repeatedly evaluate companies in the same use case (e.g., developer-tools vendors), save the 3+1 alternative set once at `research/Alternatives/<use-case>.md` and reference it from future dossiers. The skill suggests this when it notices a repeated pattern.
+1. **Self-hosted firecrawl MCP** - better at JS-heavy SPA marketing sites where `WebFetch` returns thin content. Edit Step 3 to add `mcp__firecrawl__firecrawl_scrape` calls in parallel with `WebFetch`.
+2. **Semantic vault search** - if your Obsidian vault is indexed in a vector database with an MCP server, swap the `Grep`/`Glob` vault lookups for the semantic search MCP. Finds adjacent capabilities you'd miss with keyword grep.
+3. **Cached alternatives** - if you repeatedly evaluate companies in the same use case (e.g., developer-tools vendors), save the 3+1 alternative set once at `research/Alternatives/<use-case>.md` and reference it from future dossiers. The skill suggests this when it notices a repeated pattern.
 
 ## What this skill won't do
 
-- **Identify specific people to contact.** Out of scope by design. You'd rather know what to ask than who to email.
-- **Decode non-AI companies.** v1 is AI/data/ML only. Non-AI gets a different alternative set; v2 territory.
-- **Run trend research.** Pair the dossier with a separate trend-research skill as a follow-up offer. Different problem.
-- **Replace your judgment.** The skill is opinionated by design — it'll land "skip the meeting" when the research supports it. But the verdict is a recommendation, not a decision.
+- **Identify specific people to contact.** It tells you what to ask, and finding who to email is up to you.
+- **Decode non-AI companies.** v1 covers AI, data and ML only, because other companies need a different set of alternatives.
+- **Run trend research.** Use a separate trend-research skill for that.
+- **Replace your judgment.** It'll say "skip the meeting" when the research supports it, and you still decide.
 
-## Why the 3+1 alternatives are non-negotiable
+## Why it always compares
 
-A single-company writeup tells you what they do. A 3+1 shortlist tells you whether to care.
+A writeup of one company tells you what they do. It doesn't tell you whether to care, so every dossier has the 3 alternatives and the "build internal" option.
 
-The contrarian "build internal" option is there because for senior practitioners, a consultancy's markup can buy less than hiring 2-3 senior people directly would. Naming that option in every dossier forces the comparison to happen.
+"Build internal" is there because a consultancy's markup can buy less than hiring 2-3 senior people directly would.
 
 ## Tone
 
-The skill writes in plain professional register. No em-dashes. No filler LLM intensifiers (transformative, leverage, unprecedented). No "honestly" / "to be honest" hedging. Skeptical analyst tone — real revenue and real customers earn acknowledgement, vague claims earn skepticism. If you want a different register, edit Step 6 of the SKILL.md.
-
-## Why it exists
-
-People keep asking "have you seen X?" about AI companies, and answering takes the same steps every time:
-
-1. Hear the name.
-2. Visit their website. Marketing fluff.
-3. Ask a general LLM. Wikipedia-grade summary, no opinion.
-4. Spend 20 minutes digging to find something substantive.
-5. Still not know whether they're better or worse than the obvious alternatives for your actual use case.
-
-The dossier skill compresses steps 2-5 into one parallel research pass with a structured output, ending with a verdict. It works because the 3+1 alternatives force a comparison and the prep questions make the meeting worth having.
+The skill writes in plain professional register. No em-dashes. No filler LLM intensifiers (transformative, leverage, unprecedented). No "honestly" / "to be honest" hedging. Skeptical analyst tone - real revenue and real customers earn acknowledgement, vague claims earn skepticism. If you want a different register, edit Step 6 of the SKILL.md.
